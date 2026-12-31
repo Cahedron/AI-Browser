@@ -1,0 +1,21 @@
+name: Build unsigned IPA
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: unzip -o AIBrowser.zip -d app
+      - run: brew install xcodegen
+      - run: cd app && xcodegen generate
+      - run: cd app && xcodebuild -project AIBrowser.xcodeproj -scheme AIBrowser -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          mkdir Payload
+          cp -r app/build/Build/Products/Release-iphoneos/AIBrowser.app Payload/
+          zip -qr AIBrowser-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v6
+        with:
+          name: AIBrowser-ipa
+          path: AIBrowser-unsigned.ipa
